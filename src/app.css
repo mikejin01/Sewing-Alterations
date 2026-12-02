@@ -1,0 +1,247 @@
+/* =====================================================================
+   Global styles. The page itself (SitePage.svelte) scopes its own il-*
+   styles, so this file holds only:
+     1. reset + the palette/type tokens (shared by the page and the modal)
+     2. reveal-on-scroll classes the `reveal` action toggles
+     3. the booking dialog (three steps, summary, confirm)
+   ===================================================================== */
+
+/* ---------- Reset / base ---------- */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:none}
+a{color:inherit;text-decoration:none}
+input,select,textarea{font:inherit}
+
+/* ---------- Tokens: the whole palette ----------
+   Restyling a new business = changing these values (names stay). Every
+   colour on the page and in the booking dialog, including the translucent
+   shadows and tints, is derived from them. Elsewhere, update by hand:
+   `theme-color` in app.html and the two colours in static/favicon.svg.
+   Contrast to keep (WCAG): --on-band on --band >= 7:1; --brand, --accent-deep
+   and --ink-soft on --paper >= 4.5:1. --accent may be lower (>= 3:1): it's
+   for doodles and oversized display type only.
+   Placeholder palette: deep violet + orchid. */
+:root{
+  --paper:#faf5f1;        /* page background */
+  --paper-2:#f2e8ef;      /* image backdrops */
+  --card:#fffdfb;         /* cards on paper and on bands */
+  --band:#42205f;         /* wave-band fill (about, services, footer) */
+  --brand:#5e2b88;        /* headings + buttons on paper: the logo's main colour */
+  --brand-dark:#3a1856;   /* hovers */
+  --doodle:#d3b6e4;       /* hand-drawn doodles */
+  --tint:#f1e4f4;         /* marquee strip, soft gradients */
+  --accent:#b44fc4;       /* sprigs, sparkles, stars, display accents */
+  --accent-deep:#8b2c94;  /* small labels on paper */
+  --accent-light:#eab9f3; /* accents on bands */
+  --ink:#2e2433;          /* body text */
+  --ink-soft:#6b5f74;     /* secondary text */
+  --on-band:#fcf4ee;      /* text over bands */
+  --on-band-soft:color-mix(in srgb, var(--on-band) 84%, transparent);
+  --shadow:#28103a;       /* shadows + dialog backdrop: a near-black of --band */
+  --brand-gradient:linear-gradient(160deg,var(--brand) 12%,color-mix(in srgb,var(--brand),var(--accent)) 55%,var(--accent) 88%);
+  --display:'Fraunces',Georgia,serif;
+  --wordmark:'Bodoni Moda',Didot,'Bodoni 72',Georgia,serif;
+  --body:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+
+body{
+  font-family:var(--body);
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.6;
+  overflow-x:hidden;
+}
+
+/* ---------- Reveal on scroll ---------- */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* ================================================================
+   BOOKING — three-step dialog (BookingModal.svelte)
+   Desktop: steps left, appointment summary right, Confirm in a footer.
+   Phones (≤720px): full-screen sheet, summary on top, Confirm pinned.
+   ================================================================ */
+html.bk-lock,html.bk-lock body{overflow:hidden}
+.modal-backdrop{position:fixed;inset:0;z-index:10000;background:color-mix(in srgb, var(--shadow) 60%, transparent);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;animation:fadeIn .25s ease forwards}
+@keyframes fadeIn{to{opacity:1}}
+.modal{position:relative;background:var(--card);color:var(--ink);border-radius:26px;
+  border:1px solid color-mix(in srgb, var(--brand) 16%, transparent);box-shadow:0 40px 100px -30px color-mix(in srgb, var(--shadow) 65%, transparent);
+  transform:translateY(14px);animation:modalIn .32s var(--ease) forwards}
+@keyframes modalIn{to{transform:none}}
+
+.bk{width:min(1000px,100%);height:min(780px,calc(100vh - 40px));display:flex;flex-direction:column;overflow:hidden}
+.bk svg{width:20px;height:20px;flex:none}
+:where(.bk) button{font:inherit;color:inherit}
+.bk button:focus-visible,.bk input:focus-visible,.bk textarea:focus-visible,.bk a:focus-visible,
+.bk-where label:focus-within{outline:2px dashed var(--brand);outline-offset:2px}
+.bk h3{font-family:var(--display);font-weight:600;font-size:clamp(24px,2.6vw,30px);line-height:1.15;color:var(--brand);margin:0 0 18px}
+.bk h3:focus{outline:none}
+.bk-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- header: back · steps · close ---------- */
+.bk-head{flex:none;display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:8px;
+  padding:14px 18px;border-bottom:1px solid color-mix(in srgb, var(--brand) 12%, transparent)}
+.bk-icon-btn,.bk-icon-spacer{width:40px;height:40px;border-radius:50%}
+.bk-icon-btn{display:grid;place-items:center;color:var(--brand);transition:background-color .2s}
+.bk-icon-btn:hover{background:var(--tint)}
+.bk-steps{list-style:none;display:flex;justify-content:center;align-items:center;gap:6px;margin:0;padding:0}
+.bk-steps li{display:flex;align-items:center;gap:6px}
+.bk-steps li+li::before{content:'';width:28px;height:1.5px;background:color-mix(in srgb, var(--brand) 20%, transparent);border-radius:2px}
+.bk-steps button{display:inline-flex;align-items:center;gap:8px;padding:6px 8px;border-radius:999px;cursor:pointer}
+.bk-steps button:disabled{cursor:default}
+.bk-step-n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;
+  border:1.5px solid color-mix(in srgb, var(--brand) 28%, transparent);color:var(--ink-soft)}
+.bk-step-n svg{width:14px;height:14px}
+.bk-step-l{font-size:12.5px;font-weight:600;color:var(--ink-soft)}
+.bk-steps li.current .bk-step-n{background:var(--brand);border-color:var(--brand);color:var(--on-band)}
+.bk-steps li.current .bk-step-l{color:var(--brand)}
+.bk-steps li.complete .bk-step-n{background:var(--tint);border-color:var(--doodle);color:var(--brand)}
+.bk-steps li.complete button:hover .bk-step-l{color:var(--brand);text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- body ---------- */
+.bk-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px}
+.bk-main{overflow-y:auto;padding:28px 36px 36px;overscroll-behavior:contain}
+.bk-summary{order:2;overflow-y:auto;padding:28px 26px;border-left:1px solid color-mix(in srgb, var(--brand) 10%, transparent);background:var(--paper)}
+.bk-summary h4{font-family:var(--display);font-size:19px;font-weight:600;color:var(--ink);margin:0 0 14px}
+
+/* summary card */
+.bk-sum-card{background:var(--card);border:1px solid color-mix(in srgb, var(--brand) 14%, transparent);border-radius:16px}
+.bk-sum-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:14px 14px 14px 16px}
+.bk-sum-row+.bk-sum-row{border-top:1px dashed color-mix(in srgb, var(--brand) 18%, transparent)}
+.bk-sum-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bk-sum-text strong{font-size:15px;font-weight:600;color:var(--ink)}
+.bk-sum-text span{font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+.bk-sum-text .bk-sum-empty{font-style:italic}
+.bk-sum-price{font-size:12.5px;font-weight:600;color:var(--accent-deep);white-space:nowrap}
+.bk-edit{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--brand);transition:background-color .2s}
+.bk-edit:hover{background:var(--tint)}
+.bk-edit svg{width:17px;height:17px}
+
+/* ---------- step 1: where + services ---------- */
+.bk-where{border:0;margin:0 0 8px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bk-where legend{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:10px;padding:0}
+.bk-where label{position:relative;display:flex;flex-direction:column;gap:2px;padding:13px 16px;border:1.5px solid color-mix(in srgb, var(--brand) 20%, transparent);
+  border-radius:16px;cursor:pointer;transition:border-color .2s,background-color .2s}
+.bk-where label:hover{border-color:color-mix(in srgb, var(--brand) 45%, transparent)}
+.bk-where label.selected{border-color:var(--brand);background:var(--tint)}
+.bk-where input{position:absolute;opacity:0;pointer-events:none}
+.bk-where strong{font-size:14.5px;font-weight:600;color:var(--ink)}
+.bk-where span{font-size:12.5px;color:var(--ink-soft)}
+.bk-group{font-size:10.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--accent-deep);margin:24px 0 10px}
+.bk-services{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.bk-service{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;text-align:left;
+  padding:14px 14px 14px 18px;background:var(--card);border:1.5px solid color-mix(in srgb, var(--brand) 14%, transparent);border-radius:16px;cursor:pointer;
+  transition:border-color .2s,background-color .2s}
+.bk-service:hover{border-color:color-mix(in srgb, var(--brand) 45%, transparent);background:var(--paper)}
+.bk-service.selected{border-color:var(--brand);background:var(--tint)}
+.bk-service-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bk-service-text strong{font-size:15px;font-weight:600;color:var(--ink)}
+.bk-service-text span{font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+.bk-service-price{font-size:12px;font-weight:600;color:var(--accent-deep);white-space:nowrap}
+.bk-chev{color:var(--brand);display:grid}
+.bk-chev svg{width:18px;height:18px}
+
+/* ---------- step 2: calendar + times ---------- */
+.bk-cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.bk-month-label{font-family:var(--display);font-size:clamp(24px,2.6vw,30px);font-weight:600;color:var(--ink);margin:0}
+.bk-arrows{display:flex;gap:8px}
+.bk-arrow{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--tint);color:var(--brand);transition:background-color .2s,opacity .2s}
+.bk-arrow:hover:not(:disabled){background:var(--doodle)}
+.bk-arrow:disabled{opacity:.4;cursor:default}
+.bk-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.bk-dow{display:none;text-align:center;font-size:11.5px;font-weight:600;color:var(--ink-soft);padding-bottom:4px}
+.bk-cal.month .bk-dow{display:block}
+.bk-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 0;border-radius:14px;cursor:pointer;
+  transition:background-color .2s,color .2s}
+.bk-day:hover:not(:disabled){background:var(--tint)}
+.bk-day-dow{font-size:12.5px;color:var(--ink-soft)}
+.bk-day-n{font-size:16px;font-weight:600;color:var(--ink)}
+.bk-day:disabled{cursor:default;opacity:.38}
+.bk-day.past .bk-day-n{text-decoration:line-through}
+.bk-day.selected{background:var(--brand)}
+.bk-day.selected .bk-day-dow,.bk-day.selected .bk-day-n{color:var(--on-band);font-weight:600}
+.bk-cal.month .bk-day{aspect-ratio:1/1;padding:0}
+.bk-cal.month .bk-day.other{opacity:.3}
+.bk-expand{display:grid;place-items:center;width:36px;height:36px;margin:12px auto 0;border-radius:50%;background:var(--tint);color:var(--brand);transition:background-color .2s}
+.bk-expand:hover{background:var(--doodle)}
+.bk-tz{margin:16px 0 0;padding-top:12px;border-top:1px solid color-mix(in srgb, var(--brand) 12%, transparent);text-align:center;font-size:12.5px;color:var(--ink-soft)}
+.bk-day-heading{font-family:var(--display);font-size:20px;font-weight:600;color:var(--ink);margin:20px 0 4px}
+.bk-period{font-size:13px;font-weight:600;color:var(--ink);margin:16px 0 8px}
+.bk-none{font-size:14px;color:var(--ink-soft);margin:0}
+.bk-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bk-slot{padding:12px 4px;border-radius:12px;background:var(--paper-2);border:1.5px solid transparent;font-size:14px;font-weight:600;color:var(--ink);
+  cursor:pointer;white-space:nowrap;transition:background-color .2s,border-color .2s,color .2s}
+.bk-slot:hover{border-color:var(--brand);background:var(--tint)}
+.bk-slot.selected{background:var(--brand);border-color:var(--brand);color:var(--on-band)}
+
+/* ---------- step 3: details ---------- */
+.bk-form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bk-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.bk-field.full{grid-column:1/-1}
+.bk-field label{font-size:13px;font-weight:600;color:var(--ink)}
+.bk-field input,.bk-field textarea{width:100%;min-width:0;padding:13px 16px;font-size:15px;color:var(--ink);background:var(--paper);
+  border:1.5px solid color-mix(in srgb, var(--brand) 25%, transparent);border-radius:14px;outline:none;transition:border-color .2s,background-color .2s}
+.bk-field textarea{resize:vertical;min-height:84px}
+.bk-field input:focus,.bk-field textarea:focus{border-color:var(--brand);background:var(--card)}
+.bk-field input::placeholder,.bk-field textarea::placeholder{color:color-mix(in srgb,var(--ink-soft) 80%,var(--paper))}
+.bk-field.invalid input,.bk-field.invalid textarea{border-color:#b3261e}
+.bk-err{font-size:12.5px;color:#b3261e}
+.bk-count{align-self:flex-end;font-size:12.5px;color:var(--ink-soft)}
+
+/* ---------- footer: the one finishing button ---------- */
+.bk-foot{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:18px;padding:16px 26px;border-top:1px solid color-mix(in srgb, var(--brand) 12%, transparent);background:var(--card)}
+.bk-fine{margin:0 auto 0 10px;font-size:12.5px;color:var(--ink-soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;font-family:var(--body);font-size:12px;font-weight:600;
+  letter-spacing:.18em;text-transform:uppercase;padding:16px 34px;border:1.5px solid var(--brand);border-radius:999px;
+  transition:background-color .22s var(--ease),border-color .22s var(--ease);white-space:nowrap;cursor:pointer}
+.btn-primary{background:var(--brand);color:var(--on-band)}
+.btn-primary:hover{background:var(--brand-dark);border-color:var(--brand-dark)}
+
+/* ---------- done ---------- */
+.bk-done{max-width:440px;margin:0 auto;padding:48px 8px 24px;text-align:center}
+.bk-done-mark{width:72px;height:72px;margin:0 auto 22px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--brand)}
+.bk-done-mark svg{width:34px;height:34px}
+.bk-done p{font-size:15px;line-height:1.7;color:var(--ink-soft);margin:0 0 10px}
+.bk-done .bk-done-fallback{font-size:13px}
+.bk-done a{color:var(--brand);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+@media(max-width:720px){
+  .modal-backdrop{padding:0;align-items:stretch}
+  .bk{width:100%;height:100vh;height:100dvh;border-radius:0;border:0}
+  .bk-head{padding:8px 10px;grid-template-columns:40px 1fr 40px}
+  .bk-steps{gap:4px}
+  .bk-steps li+li::before{width:14px}
+  .bk-steps button{padding:4px}
+  .bk-step-l{display:none}
+  .bk-steps li.current .bk-step-l{display:inline}
+  /* one scroll area: summary on top, then the step */
+  .bk-body{display:block;overflow-y:auto;overscroll-behavior:contain}
+  .bk-main{overflow:visible;padding:18px 18px 28px}
+  .bk-summary{overflow:visible;padding:14px 18px 0;border-left:0;background:none}
+  .bk-summary h4{display:none}
+  .bk-summary.bk-sum-hidden{display:none}
+  .bk-month-label{font-size:22px}
+  .bk-day{padding:8px 0}
+  .bk-day-dow{font-size:11.5px}
+  .bk-day-n{font-size:15px}
+  .bk-slots{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bk-form{grid-template-columns:1fr}
+  /* 16px stops iOS Safari zooming the page when a field is tapped */
+  .bk-field input,.bk-field textarea{font-size:16px}
+  .bk-foot{flex-direction:column;align-items:stretch;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  .bk-fine{margin:0;text-align:center;font-size:12px}
+  .bk-confirm{width:100%}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation:none !important}
+  /* the modal fades in via animation, so it must start visible without one */
+  .modal-backdrop{opacity:1}
+  .modal{transform:none}
+  .reveal{opacity:1 !important;transform:none !important;transition:none}
+  html{scroll-behavior:auto}
+}
