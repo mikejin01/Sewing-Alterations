@@ -1,15 +1,16 @@
 <script>
 	// Booking — three steps, one finishing button:
 	//   1. Service (+ studio or out-call)  →  2. Date & time  →  3. Your details
-	// Picking a service or a time moves on by itself; "Confirm Booking" is the
+	// Picking a service or a time moves on by itself; the submit button is the
 	// only action button. The summary panel (right on desktop, top on phones)
-	// lets a guest jump back to edit either choice.
+	// lets a customer jump back to edit either choice.
 	//
-	// There is no booking backend: time slots are generated from HOURS in New
-	// York time (see BOOKING in business.js), and Confirm opens WhatsApp — the
-	// studio's own booking channel — with the whole request filled in. The
-	// studio then confirms the time by message. Swap `deliver()` for a form
-	// service if they want requests to arrive without the WhatsApp step.
+	// DEMO: there is no booking backend and nothing is sent. Time slots are
+	// generated from HOURS in New York time (see BOOKING in business.js), and
+	// submitting shows the thank-you screen, which says it's a demo and gives
+	// the phone number. To take real requests, send them from `confirm()` (a
+	// form service such as Formspree or Web3Forms → the business's email) and
+	// drop the demo line (COPY.booking.doneDemo).
 	import { tick, untrack } from 'svelte';
 	import { booking, closeBooking } from '$lib/booking.svelte.js';
 	import { mask } from '$lib/actions.js';
@@ -41,7 +42,6 @@
 	let notes = $state('');
 	let errors = $state({});
 	let done = $state(false);
-	let waLink = $state('');
 	let now = $state(nyNow());
 	let heading = $state(null);
 
@@ -134,6 +134,10 @@
 	);
 	const whenLabel = $derived(
 		slot >= 0 ? `${fmt(day, { weekday: 'short', month: 'short', day: 'numeric' })} · ${minLabel(slot)}` : ''
+	);
+	// the time in a sentence, e.g. "Thursday, December 3 at 1:00 PM"
+	const whenSentence = $derived(
+		slot >= 0 ? `${fmt(day, { weekday: 'long', month: 'long', day: 'numeric' })} at ${minLabel(slot)}` : ''
 	);
 	const whereLabel = $derived(where === 'outcall' ? C.whereOutcall : C.whereStudio);
 	const whereNote = $derived(where === 'outcall' ? C.whereOutcallNote : C.whereStudioNote);
@@ -235,21 +239,7 @@
 			tick().then(() => document.querySelector('.bk-field.invalid input, .bk-field.invalid textarea')?.focus());
 			return;
 		}
-		const body = C.message({
-			service: service.name,
-			when: `${fmt(day, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })} at ${minLabel(slot)}`,
-			where: where === 'outcall' ? `${C.whereOutcall} — ${address.trim()}` : `${C.whereStudio} (${C.whereStudioNote})`,
-			name: name.trim(),
-			phone: phone.trim(),
-			email: email.trim(),
-			notes: notes.trim()
-		});
-		deliver(body);
 		done = true;
-	}
-	function deliver(body) {
-		waLink = `${PHONE.whatsapp}?text=${encodeURIComponent(body)}`;
-		window.open(waLink, '_blank', 'noopener');
 	}
 
 	function close() {
@@ -353,9 +343,9 @@
 						<!-- ---------- after Confirm ---------- -->
 						<div class="bk-done">
 							<div class="bk-done-mark">{@render icon('check')}</div>
-							<h3 id="bk-title" tabindex="-1" bind:this={heading}>{C.doneTitle}</h3>
-							<p>{C.doneBody}</p>
-							<p class="bk-done-fallback">{C.doneFallback} <a href={waLink} target="_blank" rel="noopener noreferrer">{C.doneFallbackLink}</a></p>
+							<h3 id="bk-title" tabindex="-1" bind:this={heading}>{C.doneTitle(name.trim().split(' ')[0])}</h3>
+							<p>{C.doneBody({ service: service.name, when: whenSentence, phone: phone.trim() })}</p>
+							<p class="bk-done-fallback">{C.doneDemo} <a href={PHONE.tel}>{PHONE.display}</a></p>
 						</div>
 					{:else if step === 1}
 						<!-- ---------- 1 · service ---------- -->

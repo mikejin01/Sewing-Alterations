@@ -1,27 +1,16 @@
-# demo-template-illustrative
+# Sewing Alterations by Margie
 
-Starter for a quick one-page demo site built from a business's **Google
-Business Profile** and social media — for appointment businesses such as
-spas, salons and studios. A fully static **SvelteKit (Svelte 5)** site with a
-three-step booking dialog, deployed to **GitHub Pages**.
+One-page website for **Sewing Alterations by Margie**, a clothing alterations
+service on Union Street in Flushing, Queens: hemming, bridal and bridesmaid
+dresses, fittings and repairs, by appointment. A fully static
+**SvelteKit (Svelte 5)** site with a three-step booking dialog, deployed to
+**GitHub Pages** at <https://mikejin01.github.io/Sewing-Alterations/>. Built
+from the Illustrative template (`demo-template-illustrative`).
 
-The design is the **Illustrative** style: paper background, wave bands,
-chunky soft-serif type, a photo-collage hero, hand-drawn doodles and a
-marquee strip. All colours come from one set of tokens, so a new brand is a
-palette swap. Everything on the page is placeholder content until a new site
-is set up from it.
-
-## Start a new site
-
-1. Create a repo from this template (GitHub: **Use this template**, or
-   `gh repo create <owner>/<New-Business> --template <owner>/demo-template-illustrative --public`)
-   and clone it. Public, because GitHub Pages on a free account needs it.
-2. Open a **new** Claude Code session in the clone and type **`start`**. It
-   asks for the Google Business Profile link and social accounts, fills in
-   the content, restyles the page to the brand, checks it, and publishes it.
-3. Or by hand: fill in every row of [Where things live](#where-things-live),
-   then enable the deploy workflow and turn on Pages (see
-   [Deploy](#deploy-to-github-pages)).
+**Status: demo.** The business hasn't confirmed its details yet. Search
+engines are kept out (`noindex`) and the booking form sends nothing until
+launch. What's left to do is listed at the end of
+[`docs/content-brief.md`](docs/content-brief.md).
 
 ## Run locally
 
@@ -78,8 +67,7 @@ src/
 static/assets/brand/       logo mark (SVG, used as a CSS mask so it can be recoloured)
 static/assets/images/      photos + their sources (README)
 docs/content-brief.md      sources, open questions for the business, before-launch list
-CLAUDE.md                  rules for Claude Code sessions; "Setup pending" until the site is set up
-.claude/skills/start/      the one-time `start` setup (deleted when setup is done)
+CLAUDE.md                  rules for Claude Code sessions
 ```
 
 ## How booking works
@@ -87,27 +75,29 @@ CLAUDE.md                  rules for Claude Code sessions; "Setup pending" until
 Every **Book** button opens a three-step dialog
 ([`BookingModal.svelte`](src/lib/BookingModal.svelte)):
 
-1. **Service** — pick a service, and *At the studio* or *Out-call* (only
+1. **Service** — pick a service, and *At Margie's* or *Home visit* (only
    when `BOOKING.outcalls` is on).
 2. **Date & time** — a week strip (expands to a month) and Morning /
    Afternoon / Evening slots, in the business's time zone
    (`BOOKING.timeZone`).
 3. **Your details** — name, phone, email (optional), address (out-calls
-   only), notes. Each field is cleaned as the guest types (the `mask`
+   only), notes. Each field is cleaned as the customer types (the `mask`
    action): the phone shows as (xxx) xxx-xxxx and takes digits only.
 
-Picking a service or a time moves on by itself; **Confirm Booking** is the
-only action button. A summary panel (right on desktop, top on phones) lets the
-guest jump back to edit. A service's own Book button skips straight to step 2.
+Picking a service or a time moves on by itself; **Request Appointment** is
+the only action button. A summary panel (right on desktop, top on phones)
+lets the customer jump back to edit. A service's own Book button skips
+straight to step 2.
 
-There is **no booking backend**. Slots are generated from `HOURS` using
-`BOOKING` in `business.js` (30-minute slots, a session must end by closing,
-1 hour notice for same-day, 60 days ahead) — they are *not* live
-availability. Confirm opens WhatsApp to `PHONE` with
-the full request filled in; the guest taps send and the studio confirms by
-message. To receive requests without the WhatsApp step, replace `deliver()` in
-the component with a form service (e.g. Formspree or Web3Forms → the
-business's email) or embed a real scheduler (Square Appointments, Vagaro, Fresha…).
+**Demo: nothing is sent.** There is no booking backend. Slots are generated
+from `HOURS` using `BOOKING` in `business.js` (30-minute slots, a fitting
+must end by closing, 1 hour notice for same-day, 60 days ahead) — they are
+*not* live availability. Submitting shows a thank-you screen, which says it's
+a demo and gives the phone number (`COPY.booking.doneDemo`). To take real
+requests, send them from `confirm()` in the component (a form service such as
+Formspree or Web3Forms → Margie's email, or WhatsApp if her number takes it)
+and remove the demo line; or embed a real scheduler (Square Appointments,
+Vagaro, Fresha…).
 
 ## Deploy to GitHub Pages
 

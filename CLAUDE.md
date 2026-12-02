@@ -4,17 +4,6 @@ One-page static website for a local appointment business: SvelteKit
 (Svelte 5), deployed to GitHub Pages. Built from the
 `demo-template-illustrative` template.
 
-## Setup pending
-
-This repo still holds the template's placeholder content ("Your Business").
-When the user says **start**, or asks to set up or build the site, run the
-`start` skill (`.claude/skills/start/SKILL.md`). If the **Setup progress**
-checklist in `docs/content-brief.md` already has ticked steps, an earlier
-setup was interrupted: say which step it reached and offer to continue from
-the first unticked one.
-
-The final setup commit deletes this section and `.claude/skills/start/`.
-
 ## Where things live
 
 [README.md → Where things live](README.md#where-things-live) is the one map

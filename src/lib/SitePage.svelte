@@ -7,8 +7,9 @@
 	//
 	// Facts come from $lib/business.js, sentences from $lib/copy.js — nothing
 	// here should hard-code a phone number, service, or business name.
-	// Every Book button opens BookingModal, which sends the request by
-	// WhatsApp (no backend). Section order alternates paper / band:
+	// Every Book button opens BookingModal, which ends in a call to the
+	// business (no backend). Instagram, WhatsApp and text links show only when
+	// SOCIAL.instagram, PHONE.whatsapp or PHONE.sms are set. Section order alternates paper / band:
 	// Announcement → Header → Hero → About (band) → Marquee → Reviews →
 	// Services (band) → Visit → Out-calls (if BOOKING.outcalls) → Footer (band).
 	// All styles are scoped il-*; only the booking modal's live in app.css.
@@ -79,13 +80,15 @@
 </script>
 
 <!-- =============== brand + reusable hand-drawn bits =============== -->
-<!-- wordmark: the business name in a condensed high-contrast serif;
-     textLength squeezes or stretches it to the box, so check a very short or
-     very long name and adjust font-size in .il-wordmark text if needed -->
+<!-- wordmark: two lines beside the mark — the name in wide Didone capitals
+     over a small tracked line of the same width (words in C.logo, copy.js).
+     Sized by font-size on .il-wordmark, so the header and footer scale it
+     alone. -->
 {#snippet wordmark()}
-	<svg class="il-wordmark" viewBox="0 0 500 100" aria-hidden="true" focusable="false">
-		<text x="250" y="86" text-anchor="middle" textLength="496" lengthAdjust="spacingAndGlyphs">{NAME.toUpperCase()}</text>
-	</svg>
+	<span class="il-wordmark" aria-hidden="true">
+		<span class="il-wordmark-name">{C.logo.name}</span>
+		<span class="il-wordmark-sub">{C.logo.sub}</span>
+	</span>
 {/snippet}
 
 <!-- leaf sprig, after the logo's leaves — peeks out from behind the hero frame -->
@@ -224,10 +227,7 @@
 
 			<a href="#top" class="il-logo" onclick={closeNav} aria-label="{NAME} — back to top">
 				<span class="il-mark" style={markStyle} aria-hidden="true"></span>
-				<span class="il-logo-text">
-					{@render wordmark()}
-					<span class="il-logo-sub">{C.logoSub}</span>
-				</span>
+				{@render wordmark()}
 			</a>
 
 			<div class="il-header-right">
@@ -378,16 +378,19 @@
 					{:else if IMAGES.details[tile.i]}
 						<figure class="il-feed-tile" style="aspect-ratio:{tile.ratio}">
 							<img src={IMAGES.details[tile.i]} alt="" loading="lazy" />
+							{#if tile.credit}<figcaption class="il-feed-credit">{C.reviews.photoBy(tile.credit)}</figcaption>{/if}
 						</figure>
 					{/if}
 				{/each}
 			</div>
 			<div class="il-reviews-more" use:reveal>
 				<a class="il-btn" href={LINKS.google} target="_blank" rel="noopener noreferrer">{C.reviews.google} ↗</a>
-				<a class="il-btn il-btn-ig" href={SOCIAL.instagram.url} target="_blank" rel="noopener noreferrer">
-					<span class="il-btn-glyph">{@render glyph('instagram')}</span>
-					{SOCIAL.instagram.handle} ↗
-				</a>
+				{#if SOCIAL.instagram}
+					<a class="il-btn il-btn-ig" href={SOCIAL.instagram.url} target="_blank" rel="noopener noreferrer">
+						<span class="il-btn-glyph">{@render glyph('instagram')}</span>
+						{SOCIAL.instagram.handle} ↗
+					</a>
+				{/if}
 			</div>
 		</section>
 
@@ -440,21 +443,25 @@
 					<address class="il-address">
 						{ADDRESS.lines[0]}<br />{ADDRESS.lines[1]}
 					</address>
-					<p class="il-address-note">{ADDRESS.unitNote}</p>
+					{#if ADDRESS.unitNote}<p class="il-address-note">{ADDRESS.unitNote}</p>{/if}
 
 					<ul class="il-contact-list">
 						<li>
 							<span class="il-contact-label">{C.visit.labels.call}</span>
 							<a href={PHONE.tel}>{PHONE.display}</a>
 						</li>
-						<li>
-							<span class="il-contact-label">{C.visit.labels.whatsapp}</span>
-							<a href={PHONE.whatsapp} target="_blank" rel="noopener noreferrer">{PHONE.display}</a>
-						</li>
-						<li>
-							<span class="il-contact-label">{C.visit.labels.instagram}</span>
-							<a href={SOCIAL.instagram.url} target="_blank" rel="noopener noreferrer">{SOCIAL.instagram.handle}</a>
-						</li>
+						{#if PHONE.whatsapp}
+							<li>
+								<span class="il-contact-label">{C.visit.labels.whatsapp}</span>
+								<a href={PHONE.whatsapp} target="_blank" rel="noopener noreferrer">{PHONE.display}</a>
+							</li>
+						{/if}
+						{#if SOCIAL.instagram}
+							<li>
+								<span class="il-contact-label">{C.visit.labels.instagram}</span>
+								<a href={SOCIAL.instagram.url} target="_blank" rel="noopener noreferrer">{SOCIAL.instagram.handle}</a>
+							</li>
+						{/if}
 					</ul>
 
 					<div class="il-hours">
@@ -469,11 +476,11 @@
 						<p class="il-hours-note">{HOURS_NOTE}</p>
 					</div>
 
-					<p class="il-transit">{ADDRESS.transit}</p>
+					{#if ADDRESS.transit}<p class="il-transit">{ADDRESS.transit}</p>{/if}
 
 					<div class="il-visit-cta">
 						<button class="il-btn il-btn-fill" onclick={() => openBooking()}>{C.visit.bookOnline}</button>
-						<a class="il-btn" href={PHONE.sms}>{C.visit.text}</a>
+						<a class="il-btn" href={PHONE.tel}>{C.visit.call}</a>
 					</div>
 				</div>
 
@@ -513,7 +520,9 @@
 						</ul>
 						<div class="il-offer-cta">
 							<button class="il-btn il-btn-fill" onclick={() => openBooking('', 'outcall')}>{C.outcalls.claim}</button>
-							<a class="il-btn" href={PHONE.whatsapp} target="_blank" rel="noopener noreferrer">{C.outcalls.whatsapp} ↗</a>
+							{#if PHONE.whatsapp}
+								<a class="il-btn" href={PHONE.whatsapp} target="_blank" rel="noopener noreferrer">{C.outcalls.whatsapp} ↗</a>
+							{/if}
 						</div>
 						<p class="il-offer-reassure">{C.outcalls.reassurance}</p>
 					</div>
@@ -526,8 +535,10 @@
 	{@render wave('var(--band)')}
 	<footer class="il-footer">
 		<div class="il-footer-brand">
-			<span class="il-mark il-mark-lg" style={markStyle} aria-hidden="true"></span>
-			<span class="il-footer-wordmark">{@render wordmark()}<span class="il-sr-only">{NAME}</span></span>
+			<span class="il-footer-logo">
+				<span class="il-mark il-mark-lg" style={markStyle} aria-hidden="true"></span>
+				<span class="il-footer-wordmark">{@render wordmark()}<span class="il-sr-only">{NAME}</span></span>
+			</span>
 			<span class="il-footer-tagline">{C.footer.tagline}</span>
 		</div>
 
@@ -553,8 +564,10 @@
 				<address>
 					{ADDRESS.lines[0]}<br />
 					{ADDRESS.lines[1]}<br />
-					<a href={PHONE.tel}>{PHONE.display}</a><br />
-					<a href={SOCIAL.instagram.url} target="_blank" rel="noopener noreferrer">{SOCIAL.instagram.handle}</a>
+					<a href={PHONE.tel}>{PHONE.display}</a>
+					{#if SOCIAL.instagram}
+						<br /><a href={SOCIAL.instagram.url} target="_blank" rel="noopener noreferrer">{SOCIAL.instagram.handle}</a>
+					{/if}
 				</address>
 			</div>
 			<div class="il-footer-col">
@@ -575,9 +588,11 @@
 					{@render glyph(key)}
 				</a>
 			{/each}
-			<a href={PHONE.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp — {PHONE.display}">
-				{@render glyph('whatsapp')}
-			</a>
+			{#if PHONE.whatsapp}
+				<a href={PHONE.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp — {PHONE.display}">
+					{@render glyph('whatsapp')}
+				</a>
+			{/if}
 			<a href={LINKS.google} target="_blank" rel="noopener noreferrer" aria-label="Google reviews">
 				{@render googleG()}
 			</a>
@@ -585,7 +600,7 @@
 
 		<div class="il-footer-legal">
 			<p>{C.footer.legal}</p>
-			<p class="il-footer-disclaimer">{C.footer.disclaimer}</p>
+			{#if C.footer.disclaimer}<p class="il-footer-disclaimer">{C.footer.disclaimer}</p>{/if}
 		</div>
 	</footer>
 </div>
@@ -863,7 +878,7 @@
 	.il-logo {
 		display: inline-flex;
 		align-items: center;
-		gap: 11px;
+		gap: 12px;
 		color: var(--ink);
 		text-decoration: none;
 		justify-self: center;
@@ -873,41 +888,48 @@
 	.il-mark {
 		display: block;
 		flex: none;
-		width: 50px;
-		aspect-ratio: 1184 / 1040;
+		width: 38px;
+		aspect-ratio: 1;
 		background: var(--brand-gradient);
 		-webkit-mask: var(--mark) center / contain no-repeat;
 		mask: var(--mark) center / contain no-repeat;
 	}
 	.il-mark-lg {
-		width: clamp(86px, 9vw, 112px);
+		width: clamp(52px, 5.4vw, 64px);
 		background: var(--on-band);
 	}
-	.il-logo-text {
+	/* two-line lockup: the name in wide Didone capitals over a small tracked
+	   line, both the same width. Both lines scale from this font-size
+	   (1em = the small line). */
+	.il-wordmark {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 4px;
-	}
-	.il-wordmark {
-		display: block;
-		width: 150px;
-		height: auto;
-		overflow: visible;
-	}
-	.il-wordmark text {
-		font-family: var(--wordmark);
-		font-weight: 800;
-		font-size: 108px;
-		fill: currentColor;
-	}
-	.il-logo-sub {
-		font-family: var(--body);
-		font-size: 6.8px;
-		font-weight: 600;
-		letter-spacing: 0.34em;
-		color: var(--accent-deep);
+		gap: 0.85em;
+		font-size: 7.5px;
 		line-height: 1;
+		white-space: nowrap;
+	}
+	.il-wordmark-name {
+		font-family: var(--wordmark);
+		font-weight: 500;
+		font-size: 4em;
+		/* capitals only, so trim the line box to them */
+		line-height: 0.74;
+		letter-spacing: 0.22em;
+		/* trailing tracking would push the name off-centre */
+		margin-right: -0.22em;
+		text-transform: uppercase;
+		color: var(--brand);
+	}
+	/* tracked out to span the name */
+	.il-wordmark-sub {
+		font-family: var(--body);
+		font-weight: 500;
+		letter-spacing: 0.58em;
+		margin-right: -0.58em;
+		text-transform: uppercase;
+		color: var(--accent-deep);
 	}
 	.il-header-right {
 		display: flex;
@@ -1675,6 +1697,18 @@
 		height: 100%;
 		object-fit: cover;
 	}
+	.il-feed-credit {
+		position: absolute;
+		left: 12px;
+		bottom: 12px;
+		padding: 5px 10px;
+		border-radius: 999px;
+		font-size: 11px;
+		font-weight: 500;
+		line-height: 1.2;
+		color: var(--on-band);
+		background: color-mix(in srgb, var(--shadow) 62%, transparent);
+	}
 	.il-reviews-more {
 		display: flex;
 		justify-content: center;
@@ -1802,13 +1836,23 @@
 		color: var(--on-band);
 		margin-bottom: clamp(36px, 5vw, 56px);
 	}
+	/* the header's lockup, larger: mark on the left, two lines beside it */
+	.il-footer-logo {
+		display: flex;
+		align-items: center;
+		gap: clamp(14px, 1.6vw, 20px);
+	}
 	.il-footer-wordmark {
 		display: block;
-		width: clamp(240px, 30vw, 360px);
-		margin-top: 6px;
 	}
 	.il-footer-wordmark .il-wordmark {
-		width: 100%;
+		font-size: clamp(11px, 1.2vw, 13px);
+	}
+	.il-footer-wordmark .il-wordmark-sub {
+		color: var(--accent-light);
+	}
+	.il-footer-wordmark .il-wordmark-name {
+		color: var(--on-band);
 	}
 	.il-footer-tagline {
 		font-size: 12.5px;
@@ -2027,17 +2071,14 @@
 		.il-header-inner {
 			gap: 10px;
 		}
-		.il-logo-sub {
-			display: none;
+		.il-logo {
+			gap: 9px;
 		}
-		.il-wordmark {
-			width: 112px;
+		.il-logo .il-wordmark {
+			font-size: 7px;
 		}
 		.il-logo .il-mark {
-			width: 38px;
-		}
-		.il-footer-wordmark .il-wordmark {
-			width: 100%;
+			width: 32px;
 		}
 		.il-book-long {
 			display: none;

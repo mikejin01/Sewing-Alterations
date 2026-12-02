@@ -1,8 +1,8 @@
 {
-  "name": "demo-template-illustrative",
+  "name": "Sewing-Alterations",
   "version": "0.1.0",
   "private": true,
-  "description": "Starter for a quick one-page demo site built from a business's Google Business Profile and social media. Illustrative style · SvelteKit · GitHub Pages.",
+  "description": "One-page demo website for Sewing Alterations by Margie, clothing alterations in Flushing, Queens. SvelteKit · GitHub Pages.",
   "type": "module",
   "packageManager": "pnpm@11.8.0",
   "scripts": {

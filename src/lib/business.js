@@ -4,80 +4,76 @@
 // the JSON-LD schema are all generated from them. Prose lives in copy.js.
 // Where each fact came from, and what's still unconfirmed:
 // docs/content-brief.md.
-//
-// TEMPLATE: everything below is placeholder content. The phone number is a
-// fictional 555-01xx number, so no booking reaches a real person.
 
 import { base } from '$app/paths';
 
-export const NAME = 'Your Business';
+export const NAME = 'Sewing Alterations by Margie';
 
 export const ADDRESS = {
-	street: '123 Main St',
-	city: 'Anytown',
+	street: '25-12 Union St',
+	city: 'Flushing',
 	region: 'NY',
-	zip: '10001',
-	geo: { lat: 40.7128, lng: -74.006 },
-	// a line under the address: floor, entrance, buzzer
-	unitNote: 'Ground floor — look for the sign by the door.',
-	transit: 'A short walk from the nearest subway stop. Street parking nearby.'
+	zip: '11354',
+	geo: { lat: 40.775476, lng: -73.8262575 },
+	// a line under the address: floor, entrance, buzzer ('' hides it)
+	unitNote: '',
+	// getting there: transit, parking ('' hides it)
+	transit: ''
 };
 ADDRESS.lines = [ADDRESS.street, `${ADDRESS.city}, ${ADDRESS.region} ${ADDRESS.zip}`];
 ADDRESS.oneLine = ADDRESS.lines.join(', ');
 
+// Margie books by phone call: the booking form ends in a tap-to-call, and the
+// page has no text or WhatsApp links. To offer either, add
+// `PHONE.sms = \`sms:${PHONE.e164}\`` or
+// `PHONE.whatsapp = \`https://wa.me/${PHONE.e164.slice(1)}\``; the page shows
+// those links only when they're set.
 export const PHONE = {
-	display: '(555) 555-0123',
-	e164: '+15555550123'
+	display: '(718) 216-0910',
+	e164: '+17182160910'
 };
 PHONE.tel = `tel:${PHONE.e164}`;
-PHONE.sms = `sms:${PHONE.e164}`;
-// booking requests open WhatsApp to this number (see BookingModal)
-PHONE.whatsapp = `https://wa.me/${PHONE.e164.slice(1)}`;
 
-// `instagram` is required (Reviews, Visit and the footer link to it). The
-// footer draws icons for instagram, facebook and tiktok; drop the ones the
-// business doesn't use.
-export const SOCIAL = {
-	instagram: { label: 'Instagram', handle: '@yourbusiness', url: 'https://www.instagram.com/' },
-	facebook: { label: 'Facebook', handle: 'yourbusiness', url: 'https://www.facebook.com/' },
-	tiktok: { label: 'TikTok', handle: '@yourbusiness', url: 'https://www.tiktok.com/' }
-};
+// No social accounts found. The footer draws icons for instagram, facebook
+// and tiktok, and Reviews and Visit link to instagram, only for the ones set
+// here: { label, handle, url }.
+export const SOCIAL = {};
 
 export const LINKS = {
 	// the Google Business Profile listing itself (reviews, photos, directions)
-	google: 'https://www.google.com/maps',
+	google: 'https://maps.app.goo.gl/gkQNYJsK6qHLStvCA',
 	directions: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(ADDRESS.oneLine)}`,
 	mapEmbed: `https://www.google.com/maps?q=${encodeURIComponent(ADDRESS.oneLine)}&output=embed`
 };
 
 // Google rating — a snapshot; update the count now and then.
-export const RATING = { score: '5.0', count: 100, source: 'Google', asOf: '2026-01-01' };
+export const RATING = { score: '5.0', count: 18, source: 'Google', asOf: '2026-12-02' };
 
-// 24-hour "HH:MM"; a close past midnight is fine.
+// 24-hour "HH:MM"; a close past midnight is fine. Closed Sundays (no row).
 export const HOURS = [
 	{
-		label: 'Monday – Saturday',
-		days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-		opens: '10:00',
-		closes: '20:00'
+		label: 'Monday – Friday',
+		days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+		opens: '11:00',
+		closes: '16:00'
 	},
-	{ label: 'Sunday', days: ['Sunday'], opens: '11:00', closes: '18:00' }
+	{ label: 'Saturday', days: ['Saturday'], opens: '11:00', closes: '14:00' }
 ];
-export const HOURS_NOTE = 'By appointment — book online, text, or WhatsApp.';
+export const HOURS_NOTE = 'Closed Sundays. By appointment — please call before you come.';
 
-// Booking calendar. Time slots are generated from HOURS — the form collects
-// a request and the business confirms it by message, so these only shape
-// what a guest can pick.
+// Booking calendar. Time slots are generated from HOURS — the form helps a
+// customer pick a service and a time, then they call to book it, so these
+// only shape what they can pick.
 export const BOOKING = {
 	timeZone: 'America/New_York',
 	slotMinutes: 30, // a slot every half hour
-	sessionMinutes: 60, // latest start = closing time − this
+	sessionMinutes: 30, // a fitting; latest start = closing time − this
 	leadMinutes: 60, // today, the earliest slot is at least this far out
-	daysAhead: 60, // how far ahead guests can book
-	// true: the business also comes to the guest (home / hotel). Shows the
+	daysAhead: 60, // how far ahead customers can pick
+	// true: the business also comes to the customer (home / hotel). Shows the
 	// Out-calls section, its nav links, and the studio-or-out-call choice in
-	// the booking form. false hides all of them.
-	outcalls: true
+	// the booking form. false hides all of them. Off until Margie confirms.
+	outcalls: false
 };
 
 /** "23:00" → "11:00 PM" */
@@ -90,51 +86,49 @@ export function formatTime(hhmm) {
 // footer. `group` picks the menu card: 'primary' (the large card) or
 // 'secondary' (the side card); card titles are in copy.js → services.
 // `prices: [{ min: 60, price: 90 }, …]` shows a price per length; leave it
-// empty and the menu shows a Book button instead ("text for rates").
+// empty and the menu shows a Book button instead. No prices are published,
+// and this list comes from what her reviews describe.
 export const SERVICES = [
 	{
-		id: 'signature',
+		id: 'hemming',
 		group: 'primary',
-		name: 'Signature Service',
-		note: 'One line on what it is and who it’s for',
-		prices: [
-			{ min: 60, price: 90 },
-			{ min: 90, price: 130 }
-		]
-	},
-	{
-		id: 'classic',
-		group: 'primary',
-		name: 'Classic Service',
-		note: 'The everyday favourite, in a few words',
-		prices: [{ min: 60, price: 80 }]
-	},
-	{
-		id: 'deluxe',
-		group: 'primary',
-		name: 'Deluxe Service',
-		note: 'The longer, more indulgent version',
+		name: 'Hemming',
+		note: 'Dresses, skirts and pants, even with lace or detail at the hem',
 		prices: []
 	},
 	{
-		id: 'express',
+		id: 'bridal',
 		group: 'primary',
-		name: 'Express Service',
-		note: 'A quick visit for a busy day',
+		name: 'Bridal & Bridesmaid Dresses',
+		note: 'Wedding, bridesmaid and guest dresses, ready for the day',
 		prices: []
 	},
 	{
-		id: 'add-on',
+		id: 'fitting',
+		group: 'primary',
+		name: 'Taking In & Fitting',
+		note: 'Waists, bodices and shoulder straps adjusted to fit',
+		prices: []
+	},
+	{
+		id: 'sleeves',
+		group: 'primary',
+		name: 'Sleeves',
+		note: 'Shortened or reshaped, from winter coats to lace',
+		prices: []
+	},
+	{
+		id: 'custom',
 		group: 'secondary',
-		name: 'Add-on Treatment',
-		note: 'Something guests add to another service',
+		name: 'Custom Changes',
+		note: 'A closed-up neckline, or a whole new back piece',
 		prices: []
 	},
 	{
-		id: 'specialty',
+		id: 'repairs',
 		group: 'secondary',
-		name: 'Specialty Service',
-		note: 'A smaller offering that rounds out the menu',
+		name: 'Repairs',
+		note: 'Broken seams and torn spots sewn back together',
 		prices: []
 	}
 ];
@@ -142,58 +136,60 @@ export const SERVICES = [
 export const serviceById = (id) => SERVICES.find((s) => s.id === id);
 
 // Real Google reviews, quoted verbatim; "…" marks a trim. Names are
-// shortened to a first name and initial. TEMPLATE: samples only — never
-// publish these; replace them with the business's own reviews.
+// shortened to a first name and initial. Why these eight:
+// docs/content-brief.md → Review selection.
 export const REVIEWS = [
 	{
 		source: 'google',
-		name: 'Sample A.',
-		text: 'Sample review. Replace with a real Google review, quoted word for word — a longer one reads best here: what the guest came in for, how they were looked after, and how they felt when they left. Trim the middle with “…” if it runs long.'
+		name: 'Gloria E.',
+		text: 'Margie is absolutely heaven sent! I had a dress that needed to be hemmed just a few days before a wedding. Margie agreed to fix my dress, she has an incredible eye and attention to detail! She noticed the back of the dress was shorter than the front and was able to make the bottom of the dress look even and hemmed it in such a beautiful way. … I am so amazed by Margie’s work. She is a professional in every sense of the word and her work is top notch.'
 	},
 	{
 		source: 'google',
-		name: 'Sample B.',
-		text: 'Sample review. A short, specific one works well next to a long one — the problem they had and how it was solved.'
+		name: 'Karen T.',
+		text: 'Margie is great. Professional, reasonably priced, And most important to me: honest about whether an alteration is going to work. I recommend her work.'
 	},
 	{
 		source: 'google',
-		name: 'Sample C.',
-		text: 'Sample review. Pick reviews that talk about the service, the care and the space, so the wall covers different reasons to book.'
+		name: 'Wendy L.',
+		text: 'Margie is amazing!! … She is super sweet and willing to work with you to give you what you want for any alterations. She is super efficient, I needed a bridesmaid dress altered on short notice and she gave it back to me very fast with great work. She also created a whole new back piece because my dress just wasn’t working. She’s so creative.'
 	},
 	{
 		source: 'google',
-		name: 'Sample D.',
-		text: 'Sample review. A guest describing the whole experience from start to finish — the welcome, the session itself, and the feeling afterward. Medium-long reviews keep the wall balanced.'
+		name: 'Stefany T.',
+		text: 'Margie is an adorable person and helped me when i needed her the most, i had to fix my wedding dress 1 week before the date, it was really hard task but she did it, she fix the lace arm sleeves to make a little more open for my arms and she was really dedicated, because it was a difficult fabric, it was excellent. She also made it tighter on my waist. …'
 	},
 	{
 		source: 'google',
-		name: 'Sample E.',
-		text: 'Sample review. One that mentions the people — how attentive, kind or professional the staff were.'
+		name: 'Betty M.',
+		text: 'I had a great experience with Margie altering the sleeves of my coats. She was quick, efficient and professional. She provided good advice and was straight forwarded about how she will make the alterations. The end results were excellent. Pricing was very reasonable. I would go back to Margie again in the future and recommend her services to my friends and family.'
 	},
 	{
 		source: 'google',
-		name: 'Sample F.',
-		text: 'Sample review. A clear recommendation in a sentence or two. Highly recommended!'
+		name: 'Alex',
+		text: 'Great experience! Came in to shorten my dog’s sweater sleeves—funny mix-up at first, but she quickly understood and did an excellent job. Got it down same day. Friendly, great pricing and highly recommend!'
 	},
 	{
 		source: 'google',
-		name: 'Sample G.',
-		text: 'Sample review. A returning guest — they keep coming back.'
+		name: 'Harry K.',
+		text: "Working with Margie was a fantastic experience. … Margie has been in the neighborhood sewing since I was a child and it wasn't until I got a fancy new mask that needed fixing that I rediscovered her. I'm very glad I did and I will happily go to her for any of my future sewing needs for my items and accessories!"
 	},
 	{
 		source: 'google',
-		name: 'Sample H.',
-		text: 'Sample review. A first-timer who was nervous and ended up at ease — a good one to end the wall on.'
+		name: 'Kimarie Y.',
+		text: "I highly recommend Margie! She hemmed my dress for a friend's wedding and really took her time to make sure everything was even. She even noticed that the dress came uneven originally and took extra care to make sure the new length was perfect on me. She did a phenomenal job!"
 	}
 ];
 
-// Free-license stock until the business supplies photos — sources and
-// licenses in static/assets/images/README.md.
+// Sources and licenses: static/assets/images/README.md. hero, about and
+// feature are free-license stock; details 1–4 are customers' own photos from
+// the Google listing (credited on the reviews wall), used for the demo at the
+// user's request — get each customer's OK or replace them before launch.
 const ASSETS = `${base}/assets`;
 const IMG = `${ASSETS}/images`;
 export const IMAGES = {
 	// the logo mark, an SVG used as a CSS mask so the page can colour it per
-	// background (keep the business's original logo file in docs/brand/)
+	// background (a business's original logo file goes in docs/brand/)
 	logoMark: `${ASSETS}/brand/logo-mark.svg`,
 	hero: `${IMG}/hero.jpg`,
 	about: `${IMG}/about.jpg`,
@@ -201,32 +197,33 @@ export const IMAGES = {
 	details: [1, 2, 3, 4].map((n) => `${IMG}/detail-${n}.jpg`)
 };
 
-// The reviews wall: written reviews and still-life photos in one masonry.
-// `i` indexes REVIEWS / IMAGES.details; `ratio` follows each photo's own
-// orientation.
+// The reviews wall: written reviews and photos in one masonry. `i` indexes
+// REVIEWS / IMAGES.details; `ratio` follows each photo's own orientation;
+// `credit` (optional) names who took the photo, shown on the tile.
 export const FEED = [
 	{ kind: 'review', i: 0 },
-	{ kind: 'photo', i: 0, ratio: '2 / 3' },
+	{ kind: 'photo', i: 0, ratio: '3 / 4', credit: 'Gloria E.' },
 	{ kind: 'review', i: 1 },
 	{ kind: 'review', i: 2 },
 	{ kind: 'review', i: 3 },
-	{ kind: 'photo', i: 1, ratio: '4 / 5' },
+	{ kind: 'photo', i: 1, ratio: '3 / 4', credit: 'Sarah S.' },
 	{ kind: 'review', i: 4 },
-	{ kind: 'photo', i: 2, ratio: '1 / 1' },
+	{ kind: 'photo', i: 2, ratio: '3 / 4', credit: 'Kimarie Y.' },
 	{ kind: 'review', i: 5 },
 	{ kind: 'review', i: 6 },
-	{ kind: 'photo', i: 3, ratio: '1 / 1' },
+	{ kind: 'photo', i: 3, ratio: '3 / 4', credit: 'Kimarie Y.' },
 	{ kind: 'review', i: 7 }
 ];
 
 // LocalBusiness structured data, generated from the facts above.
+const sameAs = Object.values(SOCIAL).map((s) => s.url);
 export const SCHEMA = {
 	'@context': 'https://schema.org',
-	// the closest schema.org type: DaySpa, BeautySalon, NailSalon, HairSalon,
-	// HealthAndBeautyBusiness, or plain LocalBusiness
-	'@type': 'HealthAndBeautyBusiness',
+	// schema.org has no tailor or alterations type; LocalBusiness is closest
+	'@type': 'LocalBusiness',
 	name: NAME,
-	description: 'One or two sentences: what the business offers, where, and how to book.',
+	description:
+		'Clothing alterations by appointment in Flushing, Queens: hemming, bridal and bridesmaid dresses, fittings, sleeves and repairs — call to book.',
 	telephone: PHONE.e164,
 	address: {
 		'@type': 'PostalAddress',
@@ -238,7 +235,7 @@ export const SCHEMA = {
 	},
 	geo: { '@type': 'GeoCoordinates', latitude: ADDRESS.geo.lat, longitude: ADDRESS.geo.lng },
 	hasMap: LINKS.google,
-	sameAs: Object.values(SOCIAL).map((s) => s.url),
+	...(sameAs.length && { sameAs }),
 	openingHoursSpecification: HOURS.map((h) => ({
 		'@type': 'OpeningHoursSpecification',
 		dayOfWeek: h.days,
